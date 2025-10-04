@@ -88,9 +88,20 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        NumberTriangle cur = this;
+        for (int i = 0; i < path.length(); i++) {
+            char c = path.charAt(i);
+            if (c == 'l') {
+                cur = cur.left;
+            } else if (c == 'r') {
+                cur = cur.right;
+            } else {
+                throw new IllegalArgumentException("Path must contain only 'l' or 'r'");
+            }
+        }
+        return cur.root;
     }
+
 
     /** Read in the NumberTriangle structure from a file.
      *
@@ -110,26 +121,46 @@ public class NumberTriangle {
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
 
-        // TODO define any variables that you want to use to store things
-
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
         NumberTriangle top = null;
+        java.util.List<NumberTriangle> prevRow = null;
 
         String line = br.readLine();
         while (line != null) {
 
+
             // remove when done; this line is included so running starter code prints the contents of the file
             System.out.println(line);
 
-            // TODO process the line
+            // process the line: split into numbers, create nodes
+            String[] parts = line.trim().split("\\s+");
+            java.util.List<NumberTriangle> currRow = new java.util.ArrayList<>();
+            for (String p : parts) {
+                currRow.add(new NumberTriangle(Integer.parseInt(p)));
+            }
 
-            //read the next line
+            // if not the first row, link parents to children
+            if (prevRow != null) {
+                for (int j = 0; j < prevRow.size(); j++) {
+                    prevRow.get(j).setLeft(currRow.get(j));
+                    prevRow.get(j).setRight(currRow.get(j + 1));
+                }
+            } else {
+                // first row -> this is the top of the triangle
+                top = currRow.get(0);
+            }
+
+            // shift: current row becomes previous row for next iteration
+            prevRow = currRow;
+
+            // read the next line
             line = br.readLine();
         }
         br.close();
         return top;
     }
+
 
     public static void main(String[] args) throws IOException {
 
